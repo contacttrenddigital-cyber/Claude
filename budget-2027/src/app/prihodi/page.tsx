@@ -32,7 +32,7 @@ export default async function Revenue() {
           <KpiTile tone="sky" size="lg" series={S("kfp.revenue")} ratio={S("kfp.revenue.pctGdp")} />
           <KpiTile tone="mustard" series={S("kfp.revenue.taxSocial")} />
           <KpiTile tone="mint" series={S("kfp.revenue.nonTax")} />
-          <KpiTile tone="sand" series={S("kfp.revenue.grants")} note="Основно средства от ЕС. Спадът през 2027 г. е свързан с края на Плана за възстановяване и устойчивост." />
+          <KpiTile tone="sky" series={S("kfp.revenue.grants")} note="Основно средства от ЕС. Спадът през 2027 г. е свързан с края на Плана за възстановяване и устойчивост." />
         </div>
       }
     >

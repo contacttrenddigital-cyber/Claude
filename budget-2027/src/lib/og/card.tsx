@@ -9,7 +9,7 @@ import { ImageResponse } from "next/og";
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
 
-const CARD = { sky: "#bfe6f5", mustard: "#efc66b", peach: "#f9b48e", mint: "#bfe5cc", sand: "#e3dccd", blue: "#8db7f2" } as const;
+const CARD = { coral: "#ef7b62", mustard: "#efc66b", sky: "#bfe6f5", mint: "#bfe5cc" } as const;
 export type OgTone = keyof typeof CARD;
 
 export interface OgFact {

@@ -28,8 +28,8 @@ export default async function Deficit() {
       }
       summary={
         <div className="grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <KpiTile tone="peach" size="lg" series={S("kfp.balance")} ratio={S("kfp.balance.pctGdp")} />
-          <KpiTile tone="peach" size="lg" series={S("esa.balance")} ratio={S("esa.balance.pctGdp")} />
+          <KpiTile tone="coral" size="lg" series={S("kfp.balance")} ratio={S("kfp.balance.pctGdp")} />
+          <KpiTile tone="coral" size="lg" series={S("esa.balance")} ratio={S("esa.balance.pctGdp")} />
           <KpiTile tone="sky" series={S("kfp.financing")} note="Финансирането покрива дефицита: равно по стойност и с обратен знак." />
         </div>
       }

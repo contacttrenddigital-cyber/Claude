@@ -19,7 +19,7 @@ export default async function Image() {
     facts: [
       { label: "Бюджет на ДОО", value: mln(amount(rev, "total")), unit: "млн. €", tone: "mustard" },
       { label: "Пенсии", value: mln(amount(exp, "1.1.")), unit: "млн. €", tone: "sky" },
-      { label: "От централния бюджет", value: mln(dooFunding(rev).central.part), unit: "млн. €", tone: "blue" },
+      { label: "От централния бюджет", value: mln(dooFunding(rev).central.part), unit: "млн. €", tone: "sky" },
     ],
     source: "законопроект за бюджета на ДОО 2027 (НС, № 52-602-01-68), чл. 1.",
   });

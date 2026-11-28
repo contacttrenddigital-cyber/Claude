@@ -27,7 +27,7 @@ export default async function Firm() {
       facts={[
         { label: "Корпоративен данък", value: printed(a, /^Размер на основната данъчна ставка на корпоративния данък/, "2027"), unit: "%", decimals: 0, tone: "sky", note: "Без промяна." },
         { label: "Данък върху дивидентите", value: printed(a, /^Данък, удържан при доходи от дивидентите/, "2027"), unit: "%", decimals: 0, tone: "mustard", note: "Без промяна." },
-        { label: "Данък върху разходите в натура", value: inKind27, unit: "%", decimals: 0, tone: "peach", note: `2026: ${inKind26} %.` },
+        { label: "Данък върху разходите в натура", value: inKind27, unit: "%", decimals: 0, tone: "coral", note: `2026: ${inKind26} %.` },
       ]}
       factsSource="Приложение № 2 към мотивите на законопроекта за държавния бюджет 2027 (основни допускания)."
       changes={[

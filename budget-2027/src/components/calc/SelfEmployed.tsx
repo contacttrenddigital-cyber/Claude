@@ -57,7 +57,7 @@ export function SelfEmployed() {
                 2026: {eur(r.a.annual)} · разлика {fmtSigned(new Decimal(r.b.annual).minus(r.a.annual).toFixed(2), 2)} €
               </p>
             </div>
-            <div className="on-card flex flex-col gap-1 rounded-3xl bg-card-sand p-5">
+            <div className="on-card flex flex-col gap-1 rounded-3xl bg-card-sky p-5">
               <p className="text-sm font-semibold">Върху доход</p>
               <p className="num font-display text-[2.4rem] leading-none font-semibold">{eur(b.base)}</p>
               <p className="text-sm">{b.adjusted === "min" ? "Под минимума: вноските са върху 660 €." : b.adjusted === "max" ? "Над максимума: вноските са върху 2 400 €." : "В границите за 2027 г."}</p>

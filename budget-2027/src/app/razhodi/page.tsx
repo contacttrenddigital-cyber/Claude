@@ -42,7 +42,7 @@ export default async function Spending() {
           <KpiTile tone="sky" size="lg" series={S("kfp.expenditure")} ratio={S("kfp.expenditure.pctGdp")} />
           <KpiTile tone="mustard" series={S("kfp.expenditure.social")} />
           <KpiTile tone="mint" series={S("kfp.expenditure.personnel")} />
-          <KpiTile tone="sand" series={S("kfp.expenditure.capital")} ratio={S("kfp.expenditure.capital.pctGdp")} />
+          <KpiTile tone="sky" series={S("kfp.expenditure.capital")} ratio={S("kfp.expenditure.capital.pctGdp")} />
         </div>
       }
     >

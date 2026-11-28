@@ -12,7 +12,7 @@ export default async function Image() {
   return ogCard({
     eyebrow: "Дефицит",
     title: "Колко не достига",
-    facts: [metricFact(d, "kfp.balance", "Салдо по КФП", "peach"), metricFact(d, "kfp.balance.pctGdp", "Салдо, % от БВП", "peach"), metricFact(d, "esa.balance.pctGdp", "По ЕСС 2010, % от БВП", "sand")],
+    facts: [metricFact(d, "kfp.balance", "Салдо по КФП", "coral"), metricFact(d, "kfp.balance.pctGdp", "Салдо, % от БВП", "coral"), metricFact(d, "esa.balance.pctGdp", "По ЕСС 2010, % от БВП", "sky")],
     source: `${BILL_SOURCE} (КФП, проект за 2027 г.).`,
   });
 }

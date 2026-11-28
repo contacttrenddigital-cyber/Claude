@@ -115,7 +115,7 @@ export default async function Home() {
   const balance = data.series["kfp.balance@bill-2026-11-16"]!.points;
   const balMax = balance.reduce((m, p) => Math.max(m, Math.abs(Number(p.value ?? 0))), 0); // pixels only
   const ENTRY_BG = ["bg-card-coral", "bg-card-mustard", "bg-card-sky", "bg-card-mint"]; // coral = the main action
-  const TOPIC_TILE = ["bg-card-sky", "bg-card-mustard", "bg-card-blue", "bg-card-mint", "bg-card-sand"];
+  const TOPIC_TILE = ["bg-card-sky", "bg-card-mustard", "bg-card-mint", "bg-card-coral"];
 
   return (
     <>
@@ -126,7 +126,7 @@ export default async function Home() {
           <div className="relative mx-auto grid max-w-7xl gap-12 px-4 pt-10 pb-14 sm:px-6 sm:pt-16 sm:pb-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:items-center [&>*]:min-w-0">
             <div className="flex flex-col gap-6">
               <p className="inline-flex w-fit items-center gap-2 rounded-full bg-[#f5f2ea] px-3.5 py-1.5 text-[13px] font-medium text-[#141414]">
-                <span className="h-2 w-2 rounded-full bg-card-peach" aria-hidden />
+                <span className="h-2 w-2 rounded-full bg-card-coral" aria-hidden />
                 {firstVote ? (
                   <>Законопроект · приет на първо четене на {dateBg(firstVote.date)} · още не е приет окончателно</>
                 ) : (
@@ -157,7 +157,7 @@ export default async function Home() {
               <p className="mt-5 text-[15px] leading-relaxed text-[#d2cdc3]">
                 {FACT_TEXT["kfp.revenue"]!.verb} <strong className="num font-semibold text-white">{fmtNum(F["kfp.revenue"]!.value, 1)} млрд. €</strong>{" "}
                 {FACT_TEXT["kfp.expenditure"]!.verb} <strong className="num font-semibold text-white">{fmtNum(F["kfp.expenditure"]!.value, 1)} млрд. €</strong> през 2027 г.
-                Разликата от <strong className="num font-semibold text-card-peach">{fmtNum(F["kfp.balance"]!.value, 1)} млрд. €</strong> е дефицитът.
+                Разликата от <strong className="num font-semibold text-card-coral">{fmtNum(F["kfp.balance"]!.value, 1)} млрд. €</strong> е дефицитът.
               </p>
               <p className="mt-2 text-xs text-[#a19b90]">
                 Целият публичен сектор (консолидирана фискална програма).{" "}
@@ -224,7 +224,7 @@ export default async function Home() {
           <div className="rounded-[2rem] border border-rule bg-surface p-5 sm:p-8">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="inline-flex w-fit rounded-full bg-card-peach px-3 py-1 text-[13px] font-semibold text-on-card">Дефицит</p>
+                <p className="inline-flex w-fit rounded-full bg-card-coral px-3 py-1 text-[13px] font-semibold text-on-card">Дефицит</p>
                 <h2 id="def-title" className="font-display mt-3 text-[1.9rem] leading-[1] font-semibold tracking-tight sm:text-[2.4rem]">
                   Колко не достига всяка година
                 </h2>
@@ -240,9 +240,9 @@ export default async function Home() {
                 const h = p.value === null ? 0 : (Math.abs(Number(p.value)) / balMax) * 100; // pixels only
                 return (
                   <li key={p.period} className="flex flex-col items-center gap-2">
-                    <span className={`num rounded-full px-2.5 py-1 font-mono text-xs font-semibold ${on ? "bg-card-peach text-on-card" : "text-muted"}`}>{v === null ? "—" : fmtNum(v, 1)}</span>
+                    <span className={`num rounded-full px-2.5 py-1 font-mono text-xs font-semibold ${on ? "bg-card-coral text-on-card" : "text-muted"}`}>{v === null ? "—" : fmtNum(v, 1)}</span>
                     <span className="flex h-40 w-full items-end sm:h-52" aria-hidden>
-                      <span className={`w-full rounded-2xl ${on ? "bg-card-peach" : p.vintage === "actual" ? "bg-rule-strong" : "bg-surface-2"}`} style={{ height: `${h}%` }} />
+                      <span className={`w-full rounded-2xl ${on ? "bg-card-coral" : p.vintage === "actual" ? "bg-rule-strong" : "bg-surface-2"}`} style={{ height: `${h}%` }} />
                     </span>
                     <span className={`text-sm ${on ? "font-semibold text-ink" : "text-muted"}`}>{p.period}</span>
                     <span className="text-[11px] text-muted">{STATUS[p.period]}</span>
@@ -270,7 +270,7 @@ export default async function Home() {
                 <Link href={`/pod-lupa#${f.id}`} className="group flex h-full flex-col gap-3 rounded-[2rem] border border-rule bg-surface p-6 transition hover:-translate-y-0.5 hover:border-rule-strong sm:p-7">
                   <span className="flex items-center gap-3">
                     <span className="num font-display grid h-11 w-11 place-items-center rounded-2xl bg-tile text-lg font-semibold text-white">{i + 1}</span>
-                    <span className={`rounded-full px-3 py-1 text-xs font-semibold text-on-card ${f.tone === "positive" ? "bg-card-mint" : f.tone === "risk" ? "bg-card-peach" : "bg-card-sky"}`}>
+                    <span className={`rounded-full px-3 py-1 text-xs font-semibold text-on-card ${f.tone === "positive" ? "bg-card-mint" : f.tone === "risk" ? "bg-card-coral" : "bg-card-sky"}`}>
                       {f.tone === "positive" ? "Подобрение" : f.tone === "risk" ? "Риск" : "Данни"}
                     </span>
                   </span>

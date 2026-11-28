@@ -3,7 +3,7 @@
 /**
  * The budget in four numbers for a chosen year, as candy cards. Values are printed amounts
  * converted to млрд. € on the server (Decimal). Colours follow the meaning map:
- * sky / mustard / blue = data, peach = deficit.
+ * sky / mustard = data, coral = deficit.
  */
 import { useState } from "react";
 import { fmtNum } from "@/lib/format";
@@ -25,8 +25,8 @@ export interface YearFacts {
 const CARDS = [
   { key: "revenue", label: "Приходи", bg: "bg-card-sky", tilt: "md:-rotate-2" },
   { key: "expenditure", label: "Разходи", bg: "bg-card-mustard", tilt: "md:rotate-1" },
-  { key: "deficit", label: "Дефицит", bg: "bg-card-peach", tilt: "md:-rotate-1" },
-  { key: "debt", label: "Държавен дълг", bg: "bg-card-blue", tilt: "md:rotate-2" },
+  { key: "deficit", label: "Дефицит", bg: "bg-card-coral", tilt: "md:-rotate-1" },
+  { key: "debt", label: "Държавен дълг", bg: "bg-card-sky", tilt: "md:rotate-2" },
 ] as const;
 
 export function BudgetCard({ years, initial }: { years: YearFacts[]; initial: string }) {

@@ -53,7 +53,7 @@ export default async function Results() {
       facts={[
         { label: "Показатели", value: String(indicators.length), unit: "", decimals: 0, tone: "sky", note: `${outcome} от тях са за резултат (полза/ефект), останалите — за изпълнение.` },
         { label: "Програми с показатели", value: String(covered), unit: `от ${programs.length}`, decimals: 0, tone: "mustard", note: "Програмите, публикувани в „Бюджетни програми“." },
-        { label: "Институции без таблица с показатели", value: String((cov?.details?.withoutIndicatorTables ?? "").split(";").filter((s) => s.trim() && s.trim() !== "—").length), unit: "", decimals: 0, tone: "sand", note: "В PDF файла им няма такава таблица (при МО е класифицирана)." },
+        { label: "Институции без таблица с показатели", value: String((cov?.details?.withoutIndicatorTables ?? "").split(";").filter((s) => s.trim() && s.trim() !== "—").length), unit: "", decimals: 0, tone: "sky", note: "В PDF файла им няма такава таблица (при МО е класифицирана)." },
       ]}
       factsSource="програмните бюджети към законопроекта (архив 52-602-01-71.zip), таблици „Показатели за изпълнение“ и „Ползи/ефекти“."
     >

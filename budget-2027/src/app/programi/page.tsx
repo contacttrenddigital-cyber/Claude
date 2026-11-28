@@ -45,7 +45,7 @@ export default async function Programs() {
       facts={[
         { label: "Програми", value: String(progs.length), unit: "", decimals: 0, tone: "sky", note: "Разходи по програми, 2024–2029 г." },
         { label: "Институции", value: String(units.length), unit: "", decimals: 0, tone: "mustard", note: "Сборът на програмите им е равен на тавана в Приложение № 4 или на члена им в законопроекта." },
-        { label: "Непубликувани", value: String(skipped.length), unit: "", decimals: 0, tone: "sand", note: skipped.length ? "Сборът не съвпада; причините са по-долу." : "Всички разпоредители с програмни бюджети са сверени." },
+        { label: "Непубликувани", value: String(skipped.length), unit: "", decimals: 0, tone: "sky", note: skipped.length ? "Сборът не съвпада; причините са по-долу." : "Всички разпоредители с програмни бюджети са сверени." },
       ]}
       factsSource="програмните бюджети към законопроекта (архив 52-602-01-71.zip) и проверката им срещу Приложение № 4 и чл. 2–3 от законопроекта."
     >

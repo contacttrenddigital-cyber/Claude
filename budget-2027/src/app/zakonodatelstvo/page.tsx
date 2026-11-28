@@ -38,7 +38,7 @@ export default async function Legislation() {
       facts={[
         { label: "Приети на първо гласуване", value: String(tracks.filter((t) => t.stage >= 2).length), unit: `от ${tracks.length} законопроекта`, decimals: 0, tone: "mint", note: firstVotes.length ? `В пленарна зала на ${[...new Set(firstVotes.map((e) => dateBg(e.date)))].join(", ")}` : "Гласуване в зала още няма." },
         { label: "Предложения за второ гласуване", value: String(tracks.reduce((s, t) => s + t.proposals, 0)), unit: "", decimals: 0, tone: "mustard", note: "Внесени от депутати след първото гласуване." },
-        { label: "Приети окончателно", value: String(tracks.filter((t) => t.stage >= 4).length), unit: `от ${tracks.length}`, decimals: 0, tone: "sand", note: "След второ гласуване и обнародване числата стават закон." },
+        { label: "Приети окончателно", value: String(tracks.filter((t) => t.stage >= 4).length), unit: `от ${tracks.length}`, decimals: 0, tone: "sky", note: "След второ гласуване и обнародване числата стават закон." },
       ]}
       factsSource={`публичното API на Народното събрание${tracks[0]?.retrievedOn ? ` (проверено на ${dateBg(tracks[0].retrievedOn)})` : ""}.`}
     >
@@ -48,7 +48,7 @@ export default async function Legislation() {
         lead="Етапите в Народното събрание за трите бюджетни законопроекта, по публичното API на НС. Преди това: проект на МФ (06.11) и одобрение от Министерския съвет (16.11)."
       >
         {enacted && (
-          <p role="status" className="on-card rounded-3xl bg-card-peach p-4 text-[15px] font-semibold">
+          <p role="status" className="on-card rounded-3xl bg-card-coral p-4 text-[15px] font-semibold">
             Законът е обнародван, а числата на сайта още са от законопроекта. Обновяваме ги с текста от „Държавен вестник“.
           </p>
         )}
