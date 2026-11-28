@@ -35,11 +35,11 @@
   --card-mustard: #efc66b;
   --card-sky: #bfe6f5;
   --card-mint: #bfe5cc;
-  --card-lilac: #d9cdf4;
-  --card-violet: #7b79f3; /* periwinkle; dark text on top (4.9:1) */
-  --card-rose: #f4a6c6; /* risk / deficit — never used for actions */
-  /* Colour meaning (docs/DESIGN_SYSTEM.md): coral = action only; rose = risk, deficit;
-     mint = improvement; sky / mustard / violet = neutral data. */
+  --card-sand: #e3dccd; /* warm neutral: not rated, other */
+  --card-blue: #8db7f2; /* cornflower; dark text 8.9:1 */
+  --card-peach: #f9b48e; /* risk / deficit / wrong — never used for actions */
+  /* Colour meaning (docs/DESIGN_SYSTEM.md): coral = action only; peach = risk, deficit;
+     mint = improvement; sky / mustard / blue = neutral data. */
   --on-card: #141414;
   --on-card-2: #2e2b27;
   --tile: #141414;
@@ -123,9 +123,9 @@
   --color-card-mustard: var(--card-mustard);
   --color-card-sky: var(--card-sky);
   --color-card-mint: var(--card-mint);
-  --color-card-lilac: var(--card-lilac);
-  --color-card-violet: var(--card-violet);
-  --color-card-rose: var(--card-rose);
+  --color-card-sand: var(--card-sand);
+  --color-card-blue: var(--card-blue);
+  --color-card-peach: var(--card-peach);
   --color-on-card: var(--on-card);
   --color-on-card-2: var(--on-card-2);
   --color-tile: var(--tile);
@@ -213,7 +213,7 @@ details > summary::-webkit-details-marker {
 }
 
 /* Tokens inside a candy card (KPI tiles in "Накратко"): dark text on a light colour in both
-   themes. Not for --card-violet (secondary text would drop below 4.5:1). */
+   themes. Every card tone keeps --ink-2 at ≥ 6.8:1. */
 .on-card {
   --ink: #141414;
   --ink-2: #2e2b27;

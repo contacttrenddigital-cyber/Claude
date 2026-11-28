@@ -17,7 +17,7 @@ export interface RoleTool {
   icon: IconName;
 }
 
-const TOOL_BG = ["bg-card-coral", "bg-card-mustard", "bg-card-sky", "bg-card-mint", "bg-card-lilac"];
+const TOOL_BG = ["bg-card-coral", "bg-card-mustard", "bg-card-sky", "bg-card-mint", "bg-card-sand"];
 
 export function RolePage({
   eyebrow,

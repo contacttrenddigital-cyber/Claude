@@ -12,7 +12,7 @@ export default async function Image() {
   return ogCard({
     eyebrow: "Законопроект · 2027",
     title: "Бюджет 2027, обяснен ясно",
-    facts: [metricFact(d, "kfp.revenue", "Приходи", "sky", "млрд. €"), metricFact(d, "kfp.expenditure", "Разходи", "mustard", "млрд. €"), metricFact(d, "kfp.balance", "Салдо (дефицит)", "rose", "млрд. €")],
+    facts: [metricFact(d, "kfp.revenue", "Приходи", "sky", "млрд. €"), metricFact(d, "kfp.expenditure", "Разходи", "mustard", "млрд. €"), metricFact(d, "kfp.balance", "Салдо (дефицит)", "peach", "млрд. €")],
     source: `${BILL_SOURCE} (КФП, проект).`,
   });
 }

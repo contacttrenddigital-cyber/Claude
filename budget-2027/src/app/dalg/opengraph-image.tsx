@@ -12,7 +12,7 @@ export default async function Image() {
   return ogCard({
     eyebrow: "Дълг",
     title: "Дългът и цената му",
-    facts: [metricFact(d, "debt.government", "Държавен дълг", "lilac"), metricFact(d, "debt.government.pctGdp", "% от БВП", "sky"), metricFact(d, "kfp.expenditure.interest", "Лихви", "mustard")],
+    facts: [metricFact(d, "debt.government", "Държавен дълг", "sand"), metricFact(d, "debt.government.pctGdp", "% от БВП", "sky"), metricFact(d, "kfp.expenditure.interest", "Лихви", "mustard")],
     source: `${BILL_SOURCE} (КФП, проект за 2027 г.).`,
   });
 }

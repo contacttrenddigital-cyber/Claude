@@ -37,7 +37,7 @@ export default async function AsenVasilevPage() {
       facts={[
         { label: "Потвърдени", value: count(["Потвърдено"]), unit: `от ${claims.length}`, decimals: 0, tone: "mint" },
         { label: "Частично верни или подвеждащи", value: count(["Частично вярно", "Подвеждащо", "Невярно"]), unit: `от ${claims.length}`, decimals: 0, tone: "mustard" },
-        { label: "Прогнози, мнения, без данни", value: count(["Прогноза", "Мнение", "Недостатъчно данни"]), unit: `от ${claims.length}`, decimals: 0, tone: "lilac" },
+        { label: "Прогнози, мнения, без данни", value: count(["Прогноза", "Мнение", "Недостатъчно данни"]), unit: `от ${claims.length}`, decimals: 0, tone: "sand" },
       ]}
       factsSource="оценките на твърденията по-долу (методиката е описана под тях)."
     >

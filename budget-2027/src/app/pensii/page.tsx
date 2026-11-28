@@ -48,7 +48,7 @@ export default async function Pensions() {
           label: "Трансфери от централния бюджет",
           value: rescale(fund.central.part, "хил. €", "млн. €"),
           unit: "млн. €",
-          tone: "violet",
+          tone: "blue",
           note: `${pct(fund.central.value)} от приходите; осигурителните вноски покриват ${pct(fund.contributions.value)}.`,
         },
       ]}

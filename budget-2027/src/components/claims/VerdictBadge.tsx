@@ -1,10 +1,10 @@
-/** Verdict colours follow the site's meaning map: mint = holds, mustard = partly, rose = wrong or misleading, neutral = not rated. */
+/** Verdict colours follow the site's meaning map: mint = holds, mustard = partly, peach = wrong or misleading, neutral = not rated. */
 const STYLE: Record<string, { cls: string; mark: string }> = {
   Потвърдено: { cls: "bg-card-mint", mark: "✓" },
   "Частично вярно": { cls: "bg-card-mustard", mark: "◐" },
-  Подвеждащо: { cls: "bg-card-rose", mark: "!" },
-  Невярно: { cls: "bg-card-rose", mark: "✗" },
-  "Недостатъчно данни": { cls: "bg-card-lilac", mark: "?" },
+  Подвеждащо: { cls: "bg-card-peach", mark: "!" },
+  Невярно: { cls: "bg-card-peach", mark: "✗" },
+  "Недостатъчно данни": { cls: "bg-card-sand", mark: "?" },
   Прогноза: { cls: "bg-card-sky", mark: "→" },
   Мнение: { cls: "bg-card-sky", mark: "“" },
 };

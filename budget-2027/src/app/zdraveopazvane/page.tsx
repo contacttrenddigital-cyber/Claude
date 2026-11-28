@@ -53,7 +53,7 @@ export default async function Health() {
             source={`${loc}, чл. 1, ал. 1, т. 1.2`}
             note={`${pct(fund.stateInsured.value)} от приходите и трансферите.`}
           />
-          <StatTile tone="lilac"
+          <StatTile tone="sand"
             label="Болнична помощ"
             value={amount(exp, "1.1.3.7.")}
             source={`${loc}, чл. 1, ал. 2, т. 1.1.3.7`}

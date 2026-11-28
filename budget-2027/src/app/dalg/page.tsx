@@ -29,7 +29,7 @@ export default async function Debt() {
       }
       summary={
         <div className="grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <KpiTile tone="lilac" size="lg" series={S("debt.government")} ratio={S("debt.government.pctGdp")} />
+          <KpiTile tone="sand" size="lg" series={S("debt.government")} ratio={S("debt.government.pctGdp")} />
           <KpiTile tone="sky" series={S("esa.debt")} ratio={S("esa.debt.pctGdp")} />
           <KpiTile tone="mustard" series={S("kfp.expenditure.interest")} />
           <KpiTile tone="mint" series={S("debt.newDebtLimit")} base={null} />
