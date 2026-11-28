@@ -23,7 +23,7 @@ export interface YearFacts {
 }
 
 const CARDS = [
-  { key: "revenue", label: "Приходи", bg: "bg-card-sky", tilt: "md:-rotate-2" },
+  { key: "revenue", label: "Приходи", bg: "bg-card-mint", tilt: "md:-rotate-2" },
   { key: "expenditure", label: "Разходи", bg: "bg-card-mustard", tilt: "md:rotate-1" },
   { key: "deficit", label: "Дефицит", bg: "bg-card-coral", tilt: "md:-rotate-1" },
   { key: "debt", label: "Държавен дълг", bg: "bg-card-sky", tilt: "md:rotate-2" },
