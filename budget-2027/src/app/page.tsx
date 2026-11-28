@@ -76,6 +76,7 @@ export default async function Home() {
     throw e;
   }
   const bill = data.versions.find((v) => v.id === "bill-2026-11-16")!;
+  const firstVote = data.events.find((e) => e.type === "FIRST_READING" && e.title.startsWith("Държавен бюджет"));
   const get = (k: string) => data.series[`${k}@bill-2026-11-16`]?.points.find((p) => p.period === "2027")?.value ?? null;
   const facts = homeFacts(get);
   const F = Object.fromEntries(facts.map((f) => [f.key, f]));
@@ -126,7 +127,11 @@ export default async function Home() {
             <div className="flex flex-col gap-6">
               <p className="inline-flex w-fit items-center gap-2 rounded-full bg-[#f5f2ea] px-3.5 py-1.5 text-[13px] font-medium text-[#141414]">
                 <span className="h-2 w-2 rounded-full bg-card-rose" aria-hidden />
-                Законопроект, внесен на {dateBg(bill.date)} · още не е приет
+                {firstVote ? (
+                  <>Законопроект · приет на първо четене на {dateBg(firstVote.date)} · още не е приет окончателно</>
+                ) : (
+                  <>Законопроект, внесен на {dateBg(bill.date)} · още не е приет</>
+                )}
               </p>
               <h1 id="hero-title" className="font-display text-[3.1rem] leading-[0.92] font-semibold tracking-tight uppercase sm:text-[4.5rem] lg:text-[5.6rem]">
                 Бюджет 2027,

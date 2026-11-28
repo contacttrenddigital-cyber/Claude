@@ -25,7 +25,7 @@ export const BillApiSchema = z.object({
   stan_list: z.array(Report),
   stan_list2: z.array(Report),
   activity: z.array(Activity),
-  proposal_12_list: z.array(z.unknown()),
+  proposal_12_list: z.array(z.object({ DAT_DOC: z.string().nullable().optional() }).passthrough()),
 });
 export type BillApi = z.infer<typeof BillApiSchema>;
 
@@ -33,7 +33,7 @@ export const STAGES = ["Внесен в НС", "Доклади на комиси
 
 export interface BillEvent {
   date: string; // YYYY-MM-DD
-  type: "SUBMITTED" | "COMMITTEE_REPORTS" | "LEAD_COMMITTEE_REPORT" | "FIRST_READING" | "SECOND_READING_REPORT" | "SECOND_READING" | "PROMULGATED" | "REJECTED";
+  type: "SUBMITTED" | "COMMITTEE_REPORTS" | "LEAD_COMMITTEE_REPORT" | "FIRST_READING" | "PROPOSALS" | "SECOND_READING_REPORT" | "SECOND_READING" | "PROMULGATED" | "REJECTED";
   title: string;
 }
 
@@ -71,6 +71,10 @@ export function billStatus(raw: unknown): BillStatus {
   const firstNo = hall("първо", "отхвърлен");
   if (first) events.push({ date: first.L_Act_St_date, type: "FIRST_READING", title: "Приет на първо гласуване в пленарна зала" });
   if (firstNo) events.push({ date: firstNo.L_Act_St_date, type: "REJECTED", title: "Отхвърлен на първо гласуване в пленарна зала" });
+  // proposals of MPs between the two votes (чл. 84 от ПОДНС): one event with their number, dated by the latest
+  const props = b.proposal_12_list.map((p) => (p.DAT_DOC ?? "").slice(0, 10)).filter(Boolean).sort();
+  if (b.proposal_12_list.length > 0)
+    events.push({ date: props.at(-1) ?? (first ? first.L_Act_St_date : day(b.L_Act_date)), type: "PROPOSALS", title: `Предложения на народни представители между първо и второ гласуване: ${b.proposal_12_list.length}` });
   const r2 = lead ? b.stan_list2.find((r) => r.A_ns_C_id === lead.A_ns_C_id) : b.stan_list2[0];
   if (r2) events.push({ date: r2.A_Cm_Stan_date, type: "SECOND_READING_REPORT", title: "Доклад на водещата комисия за второ гласуване" });
   const second = hall("второ", "приет");
@@ -94,6 +98,7 @@ const STAGE_OF: Partial<Record<BillEvent["type"], number>> = {
   COMMITTEE_REPORTS: 1,
   LEAD_COMMITTEE_REPORT: 1,
   FIRST_READING: 2,
+  PROPOSALS: 3,
   SECOND_READING_REPORT: 3,
   SECOND_READING: 4,
   PROMULGATED: 5,

@@ -44,13 +44,14 @@ test("законодателство: хронология, 24 комисии, �
   await expect(page.locator("#versii")).toContainText("Капиталови разходи");
 });
 
-// API на НС, 21.11.2026: доклади на 14 от 23 участващи комисии по 52-602-01-71; по 52-602-01-70 още няма доклади
+// API на НС, 28.11.2026: и трите законопроекта са приети на първо гласуване на 25.11.2026; по държавния бюджет вече има
+// предложения между първо и второ гласуване
 test("законодателство: етапите на трите законопроекта", async ({ page }) => {
   await page.goto("/zakonodatelstvo");
   const state = page.getByRole("list", { name: "Етапи: Държавен бюджет" });
-  await expect(state.locator('[aria-current="step"]')).toHaveText(/Доклади на комисиите/);
-  await expect(page.getByRole("list", { name: "Етапи: Бюджет на НЗОК" }).locator('[aria-current="step"]')).toHaveText(/Внесен в НС/);
-  await expect(page.getByText(/14 от 23 участващи комисии/).first()).toBeVisible();
+  await expect(state.locator('[aria-current="step"]')).toHaveText(/Предложения и доклад за второ гласуване/);
+  await expect(page.getByRole("list", { name: "Етапи: Бюджет на НЗОК" }).locator('[aria-current="step"]')).toHaveText(/Първо гласуване в зала/);
+  await expect(page.getByText(/приети на първо гласуване в пленарна зала \(25\.11\.2026/)).toBeVisible();
 });
 
 test("речник: термини от СИГМА без примери с условни числа", async ({ page }) => {

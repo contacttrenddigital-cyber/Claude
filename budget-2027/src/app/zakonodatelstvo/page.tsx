@@ -20,6 +20,13 @@ export default async function Legislation() {
     const doc = data.documents.find((d) => d.id.startsWith(`${b.docId}-`));
     return { ...b, stage: stageFromEvents(ev.map((e) => e.type)), last: ev.at(-1), retrievedOn: doc?.retrievedOn ?? null };
   });
+  const firstVotes = data.events.filter((e) => e.type === "FIRST_READING");
+  const statusLine =
+    tracks.every((t) => t.stage >= 2) && firstVotes.length > 0
+      ? `Трите законопроекта са приети на първо гласуване в пленарна зала (${[...new Set(firstVotes.map((e) => dateBg(e.date)))].join(", ")}). Следват предложенията на депутатите, докладите за второ гласуване и второто гласуване, на което числата могат да се променят.`
+      : tracks.some((t) => t.stage >= 2)
+        ? "Част от законопроектите са приети на първо гласуване в пленарна зала; останалите са в комисиите."
+        : "Законопроектите са в комисиите; гласуване в пленарна зала още няма.";
   const enacted = tracks.some((t) => t.stage === 5) && !data.versions.some((v) => v.stage === "PROMULGATED" || v.stage === "ENACTED");
   return (
     <PageShell
@@ -80,10 +87,7 @@ export default async function Legislation() {
             </article>
           ))}
         </div>
-        <p className="text-sm text-ink-2">
-          Според БТА Комисията по бюджет и финанси е гласувала държавния бюджет на първо четене на 17.11.2026 г.; докладът ѝ още не е в
-          API на НС. Гласуване в пленарна зала още няма.
-        </p>
+        <p className="text-sm text-ink-2">{statusLine}</p>
       </Section>
       <Section id="hronologia" title="Хронология">
         <ol className="flex flex-col">

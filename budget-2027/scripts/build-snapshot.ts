@@ -44,6 +44,8 @@ import { ExecutionProvenanceSchema, ExecutionSchema, monthlyChecks, monthlyTable
 const ROOT = join(__dirname, "..");
 const RAW = join(ROOT, "data/raw");
 const RETRIEVED = process.env.RETRIEVED_ON ?? "2026-11-19";
+/** SIGMA edition that still shows the MoF draft of 06.11.2026 (kept in data/pinned/) */
+const DRAFT_SIGMA = "2026-11-18";
 
 const sha256 = (buf: Buffer | string) => createHash("sha256").update(buf).digest("hex");
 
@@ -368,23 +370,25 @@ async function main() {
   const sigmaDir = join(RAW, "sigma", cat.meta.asOf);
   mkdirSync(sigmaDir, { recursive: true });
   const sigmaFiles: Record<string, unknown> = {};
+  // The MoF draft of 06.11.2026 as SIGMA published it in its edition of 18.11.2026. From 24.11 SIGMA shows the bill of
+  // 16.11 under the same names, so the draft is read from the copy kept in the repository (data/pinned/), never live.
   for (const slug of ["budget2027", "outlook", "expenditure", "revenue"]) {
-    const r = await sigma.dataset(slug);
-    const text = r.raw;
-    writeFileSync(join(sigmaDir, `${slug}.json`), text);
-    sigmaFiles[slug] = r.data;
+    const text = readFileSync(join(ROOT, "data/pinned", `sigma-${DRAFT_SIGMA}`, `${slug}.json`), "utf8");
+    const data = JSON.parse(text) as { meta: { title: string; asOf: string; sourceNote?: string; mock?: boolean } };
+    if (data.meta.mock) throw new Error(`pinned SIGMA ${slug} is mock data`);
+    sigmaFiles[slug] = data;
     documents.push({
       // content-addressed id: a changed SIGMA file is a new document, never an overwrite
-      id: `sigma-${slug}-${cat.meta.asOf}-${sha256(text).slice(0, 8)}`,
+      id: `sigma-${slug}-${DRAFT_SIGMA}-${sha256(text).slice(0, 8)}`,
       sha256: sha256(text),
       bytes: Buffer.byteLength(text),
       publisher: "СИГМА Бюджет (вторичен източник)",
-      title: `СИГМА: ${r.meta.title} (данни към ${r.meta.asOf}; ${r.meta.sourceNote ?? ""})`.trim(),
-      url: r.fileUrl,
+      title: `СИГМА: ${data.meta.title} (данни към ${data.meta.asOf}; ${data.meta.sourceNote ?? ""}; издание от ${DRAFT_SIGMA}, запазено копие)`.trim(),
+      url: `https://sigma-budget.midt.bg/data/${slug}.json`,
       pageUrl: `https://sigma-budget.midt.bg/danni/${slug}`,
       mime: "application/json",
       retrievedOn: RETRIEVED,
-      publishedOn: r.meta.asOf,
+      publishedOn: data.meta.asOf,
       legalStatus: "производен набор; първичният документ на МФ от 06.11.2026 не е достъпен за автоматично изтегляне",
       versionId: "mf-draft-2026-11-06",
     });
@@ -482,6 +486,47 @@ async function main() {
     }
   }
 
+  // From its edition of 24.11.2026 SIGMA shows the submitted bill: an independent check of our own extraction
+  // (Приложение № 3, 2027). Rows whose label appears more than once are skipped (ambiguous).
+  {
+    const live = await sigma.dataset("budget2027");
+    if (/16\.11\.2026/.test(live.meta.sourceNote ?? "")) {
+      type Row = { label: string; cell?: { value: number | null } };
+      const ours = new Map<string, string | null>();
+      const dup = new Set<string>();
+      for (const id of ["kfpExpenditure", "kfpRevenue"]) {
+        for (const r of tables.find((t) => t.id === id)!.rows) {
+          const l = r.label.trim();
+          if (ours.has(l)) dup.add(l);
+          ours.set(l, r.cells["2027"]?.value ?? null);
+        }
+      }
+      let compared = 0;
+      const differ: string[] = [];
+      for (const slug of ["expenditure", "revenue"]) {
+        const d = (await sigma.dataset(slug)).data as { byPeriod?: Record<string, { rows: Row[] }> };
+        const seen = new Map<string, number>();
+        const rows = d.byPeriod?.["2027.draft"]?.rows ?? [];
+        for (const r of rows) seen.set(r.label.trim(), (seen.get(r.label.trim()) ?? 0) + 1);
+        for (const r of rows) {
+          const l = r.label.trim();
+          const v = r.cell?.value;
+          const o = ours.get(l);
+          if (dup.has(l) || (seen.get(l) ?? 0) > 1 || o === undefined || o === null || v === null || v === undefined) continue;
+          compared++;
+          if (new Decimal(String(v)).minus(o).abs().gt("0.1")) differ.push(`${l}: СИГМА ${v}, ние ${o}`);
+        }
+      }
+      checks.push({
+        id: "sigma:bill-2026-11-16:annex3-2027",
+        kind: "cross-source",
+        status: differ.length === 0 && compared > 20 ? "pass" : "warn",
+        description: `СИГМА (издание ${cat.meta.asOf}, внесеният законопроект) = нашето извличане от DOCX, Приложение № 3, 2027: ${compared - differ.length} от ${compared} реда`,
+        details: { differ: differ.join("; ") || "—" },
+      });
+    }
+  }
+
   type SigmaRow = { label: string; cell?: { value: number | null } };
   const exp = sigmaFiles.expenditure as { byPeriod: Record<string, { rows: SigmaRow[] }> };
   const rev = sigmaFiles.revenue as { byPeriod?: Record<string, { rows: SigmaRow[] }> };
@@ -519,7 +564,7 @@ async function main() {
       review: "single_source",
       sources: [
         {
-          documentId: documents.find((d) => d.id.startsWith(`sigma-${row.dataset}-${cat.meta.asOf}-`))!.id,
+          documentId: documents.find((d) => d.id.startsWith(`sigma-${row.dataset}-${DRAFT_SIGMA}-`))!.id,
           locator: `СИГМА, byPeriod["2027.draft"], ред „${label}“ (Приложение № 3 по публикацията на МФ от 06.11.2026)`,
           value: row.value,
           original: row.value,
@@ -529,15 +574,19 @@ async function main() {
   }
 
   // ── Municipalities: bill (чл. 52, 2027) ↔ SIGMA codes, population and ЗДБ 2026 transfers ──
-  const muniRaw = await sigma.dataset("municipalities");
-  const muniText = muniRaw.raw;
-  writeFileSync(join(sigmaDir, "municipalities.json"), muniText);
+  // pinned to the same SIGMA edition as the draft: later editions change the file, and published analyses cite this one
+  const muniText = readFileSync(join(ROOT, "data/pinned", `sigma-${DRAFT_SIGMA}`, "municipalities.json"), "utf8");
+  const muniRaw = {
+    data: JSON.parse(muniText) as Record<string, unknown>,
+    meta: (JSON.parse(muniText) as { meta: { title: string; sourceNote?: string; asOf: string } }).meta,
+    fileUrl: "https://sigma-budget.midt.bg/data/municipalities.json",
+  };
   documents.push({
-    id: `sigma-municipalities-${cat.meta.asOf}-${sha256(muniText).slice(0, 8)}`,
+    id: `sigma-municipalities-${DRAFT_SIGMA}-${sha256(muniText).slice(0, 8)}`,
     sha256: sha256(muniText),
     bytes: Buffer.byteLength(muniText),
     publisher: "СИГМА Бюджет (вторичен източник)",
-    title: `СИГМА: ${muniRaw.meta.title} (${muniRaw.meta.sourceNote ?? ""})`,
+    title: `СИГМА: ${muniRaw.meta.title} (${muniRaw.meta.sourceNote ?? ""}; издание от ${DRAFT_SIGMA}, запазено копие)`,
     url: muniRaw.fileUrl,
     pageUrl: "https://sigma-budget.midt.bg/danni/municipalities",
     mime: "application/json",
@@ -690,7 +739,7 @@ async function main() {
         date: "2026-11-06",
         type: "PUBLIC_DRAFT",
         title: "МФ публикува проекта на бюджет 2027 и АСБП 2027–2029",
-        documentId: documents.find((d) => d.id.startsWith(`sigma-budget2027-${cat.meta.asOf}-`))!.id,
+        documentId: documents.find((d) => d.id.startsWith(`sigma-budget2027-${DRAFT_SIGMA}-`))!.id,
         note: "Датата е по СИГМА; първичната страница на МФ не беше достъпна за автоматична проверка.",
       },
       {
