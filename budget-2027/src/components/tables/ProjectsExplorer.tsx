@@ -11,6 +11,7 @@ export function ProjectsExplorer({ table, sourceUrl }: { table: TableData; sourc
   const institutions = [...new Set(rows.map((r) => r.texts?.institution ?? "").filter(Boolean))].sort((a, b) => a.localeCompare(b, "bg"));
   const [inst, setInst] = useState("всички");
   const [q, setQ] = useState("");
+  const [all, setAll] = useState(false);
   const visible = useMemo(() => {
     const qq = q.trim().toLowerCase();
     return rows
@@ -39,7 +40,7 @@ export function ProjectsExplorer({ table, sourceUrl }: { table: TableData; sourc
         </p>
       </div>
       <ol className="flex flex-col">
-        {visible.map((r) => (
+        {(all || q.trim() || inst !== "всички" ? visible : visible.slice(0, 10)).map((r) => (
           <li key={r.rowIndex} className="grid grid-cols-1 gap-1 border-b border-rule py-2 sm:grid-cols-[minmax(0,1fr)_16rem]">
             <div>
               <p className="text-sm text-ink">{r.label}</p>
@@ -57,6 +58,11 @@ export function ProjectsExplorer({ table, sourceUrl }: { table: TableData; sourc
           </li>
         ))}
       </ol>
+      {!all && !q.trim() && inst === "всички" && visible.length > 10 && (
+        <button type="button" onClick={() => setAll(true)} className="inline-flex min-h-11 w-fit items-center rounded-full border border-rule-strong bg-surface px-4 text-sm font-semibold text-ink hover:bg-surface-2">
+          Покажи всички {visible.length} проекта
+        </button>
+      )}
       <p className="text-xs text-muted">
         хил. €, капиталови разходи по проекта; 2027 — проект, 2028–2029 — прогноза. Източник:{" "}
         <a href={sourceUrl} rel="noreferrer" className="underline underline-offset-2">

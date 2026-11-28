@@ -61,7 +61,7 @@ export default async function Results() {
         <ResultsExplorer programs={programs} indicators={indicators} />
       </Section>
       <Section id="vsichki" title="Всички показатели" lead="Търси по дума, например „ученици“, „болници“, „километри“.">
-        <TableView table={ind} sourceUrl={zip.pageUrl ?? zip.url} sourceTitle={zip.title} searchable maxHeight="40rem" collapsed />
+        <TableView table={ind} sourceUrl={zip.pageUrl ?? zip.url} sourceTitle={zip.title} searchable maxHeight="40rem" limit={15} />
         <p className="max-w-3xl text-sm text-ink-2">
           Без таблица с показатели: {cov?.details?.withoutIndicatorTables ?? "—"}. Методът е описан в{" "}
           <Link href="/metodologia" className="underline underline-offset-2">

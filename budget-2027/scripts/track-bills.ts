@@ -9,7 +9,7 @@
  * Exit code 2 = something changed: rebuild the snapshot (npm run snapshot:build) and review it.
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { BILLS } from "../src/lib/legislation/bills";
 import { STAGES, billStatus } from "../src/lib/legislation/parliament";
@@ -30,6 +30,7 @@ async function main() {
     }
     const text = await res.text();
     const sha = createHash("sha256").update(text).digest("hex");
+    await fetchProposals(billStatus(JSON.parse(text)).proposals);
     const prev = manifest[bill.apiId];
     const now = billStatus(JSON.parse(text));
     if (prev?.sha256 === sha) {
@@ -48,6 +49,23 @@ async function main() {
   }
   writeFileSync(MANIFEST, JSON.stringify(manifest, null, 1) + "\n");
   if (changed) process.exitCode = 2;
+}
+
+/** the scanned PDF of each MP proposal (data/raw/parliament/proposals/{file}); kept once downloaded */
+async function fetchProposals(list: { number: string; file: string | null }[]) {
+  const dir = join(DIR, "proposals");
+  mkdirSync(dir, { recursive: true });
+  for (const p of list) {
+    if (!p.file || existsSync(join(dir, p.file))) continue;
+    const res = await fetch(`https://www.parliament.bg/bills/52/${p.file}`, { headers: { "user-agent": "budget-2027-bill-tracker" } });
+    const type = res.headers.get("content-type") ?? "";
+    if (!res.ok || !type.includes("pdf")) {
+      console.log(`✗ предложение ${p.number}: HTTP ${res.status} ${type}; ще опитаме пак`);
+      continue;
+    }
+    writeFileSync(join(dir, p.file), Buffer.from(await res.arrayBuffer()));
+    console.log(`  + предложение ${p.number} (${p.file})`);
+  }
 }
 
 main().catch((e) => {

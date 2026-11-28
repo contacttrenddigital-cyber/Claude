@@ -24,6 +24,7 @@
 ## Следене на законопроектите в Народното събрание
 ```
 npm run bills:track      # API на НС за 52-602-01-71, -68, -70; нов отговор → data/raw/parliament/bill_<id>.<дата>.json + bills.json
+                         # + PDF на всяко предложение между първо и второ гласуване → data/raw/parliament/proposals/ (всяко е отделен източник с SHA-256)
 npm run snapshot:build   # етапите влизат в хронологията (документ ns-api-bill-<id>-<sha8>)
 npm run db:seed && npm run db:publish -- "Име"
 ```

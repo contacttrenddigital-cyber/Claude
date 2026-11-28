@@ -5,6 +5,7 @@ const PAGES: [string, RegExp][] = [
   ["/pod-lupa", /Бюджетът под лупа/],
   ["/pozitivni-merki", /Какво се подобрява/],
   ["/zakonodatelstvo", /Пътят на Бюджет 2027/],
+  ["/zakonodatelstvo/predlozheniya", /Между първо и второ четене/],
   ["/dokumenti", /Търсене в документите/],
   ["/metodologia", /Как работим с числата/],
   ["/rechnik", /Речник на бюджета/],
@@ -58,4 +59,29 @@ test("речник: термини от СИГМА без примери с ус
   await page.goto("/rechnik");
   expect(await page.locator("dt").count()).toBeGreaterThan(60);
   await expect(page.getByText("Консолидирана фискална програма", { exact: false }).first()).toBeVisible();
+});
+
+test("предложения между първо и второ четене: 8 карти с вносители и PDF от НС", async ({ page }) => {
+  await page.goto("/zakonodatelstvo/predlozheniya");
+  const cards = page.locator("#predlozheniya li");
+  await expect(cards).toHaveCount(8);
+  // най-новото е първо (API на НС, 28.11.2026: № 52-654-04-240, Коста Стоянов)
+  await expect(cards.first()).toContainText("№ 52-654-04-240");
+  await expect(cards.first()).toContainText("Коста Стоянов");
+  await expect(cards.first().getByRole("link", { name: /PDF/ })).toHaveAttribute("href", "https://www.parliament.bg/bills/52/52-654-04-240.pdf");
+  await expect(page.getByText(/Срок за предложения: 02\.12\.2026/).first()).toBeVisible();
+  await page.goto("/zakonodatelstvo");
+  await page.getByRole("link", { name: "8 предложения за второ гласуване →" }).click();
+  await expect(page).toHaveURL(/\/zakonodatelstvo\/predlozheniya$/);
+});
+
+test("дълга таблица показва първите редове и „Покажи всички“; търсенето вижда всички", async ({ page }) => {
+  await page.goto("/programi");
+  const status = page.locator("#programi p[aria-live]");
+  await expect(status).toHaveText("първите 15 от 215 реда");
+  await page.locator("#programi").getByRole("button", { name: "Покажи всички 215 реда" }).click();
+  await expect(status).toHaveText("215 реда");
+  await page.goto("/programi");
+  await page.locator("#programi").getByLabel("Търси в таблицата").fill("Сметна палата");
+  await expect(page.locator("#programi").getByRole("button", { name: /Покажи всички/ })).toHaveCount(0);
 });

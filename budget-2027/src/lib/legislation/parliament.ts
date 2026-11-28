@@ -25,7 +25,17 @@ export const BillApiSchema = z.object({
   stan_list: z.array(Report),
   stan_list2: z.array(Report),
   activity: z.array(Activity),
-  proposal_12_list: z.array(z.object({ DAT_DOC: z.string().nullable().optional() }).passthrough()),
+  proposal_12_list: z.array(
+    z
+      .object({
+        RN_DOC: z.string().nullable().optional(),
+        DAT_DOC: z.string().nullable().optional(),
+        imp_list: z.array(z.object({ A_ns_MPL_Name1: z.string(), A_ns_MPL_Name2: z.string().nullable().optional(), A_ns_MPL_Name3: z.string() }).passthrough()).optional(),
+        act_files: z.array(z.object({ FILENAME: z.string() }).passthrough()).optional(),
+      })
+      .passthrough(),
+  ),
+  L_act_proposal_date: z.string().nullable().optional(),
 });
 export type BillApi = z.infer<typeof BillApiSchema>;
 
@@ -46,6 +56,9 @@ export interface BillStatus {
   events: BillEvent[];
   rejected: boolean;
   gazette: { issue: string; year: string } | null;
+  /** MP proposals between the two votes (№, date, authors, PDF file name in https://www.parliament.bg/bills/52/) */
+  proposals: { number: string; date: string; authors: string[]; file: string | null }[];
+  proposalDeadline: string | null;
 }
 
 const day = (s: string) => s.slice(0, 10);
@@ -90,8 +103,26 @@ export function billStatus(raw: unknown): BillStatus {
     committees: { assigned: b.dist_list.length, reported: reportedIds.size, lead: lead?.A_ns_CL_value ?? null, leadReported: !!leadReport },
     events: events.sort((x, y) => x.date.localeCompare(y.date)),
     rejected: !!firstNo || b.withdrawn,
+    proposals: b.proposal_12_list
+      .filter((p) => p.RN_DOC && p.DAT_DOC)
+      .map((p) => ({
+        number: p.RN_DOC!,
+        date: p.DAT_DOC!.slice(0, 10),
+        authors: (p.imp_list ?? []).map((m) => titleCase([m.A_ns_MPL_Name1, m.A_ns_MPL_Name3].join(" "))),
+        file: p.act_files?.[0]?.FILENAME ?? null,
+      }))
+      .sort((x, y) => x.date.localeCompare(y.date) || x.number.localeCompare(y.number)),
+    /** last day for proposals between the two votes, as set at first reading (the API prints 0000-00-00 when none) */
+    proposalDeadline: b.L_act_proposal_date && /^\d{4}-\d{2}-\d{2}/.test(b.L_act_proposal_date) && !b.L_act_proposal_date.startsWith("0000") ? b.L_act_proposal_date.slice(0, 10) : null,
     gazette,
   };
+}
+
+/** ИВАН ПЕТРОВ → Иван Петров (the API prints names in capitals) */
+export function titleCase(s: string) {
+  return s
+    .toLocaleLowerCase("bg")
+    .replace(/(^|[\s-])(\p{L})/gu, (_, a: string, b: string) => a + b.toLocaleUpperCase("bg"));
 }
 
 const STAGE_OF: Partial<Record<BillEvent["type"], number>> = {

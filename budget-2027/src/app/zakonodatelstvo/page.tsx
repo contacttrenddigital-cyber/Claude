@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageShell, Section } from "@/components/site/PageShell";
 import { getPublished } from "@/lib/data/published";
 import { dateBg, fmtNum, fmtSigned } from "@/lib/format";
@@ -17,8 +18,9 @@ export default async function Legislation() {
   const lead = data.committees.find((c) => c.role === "водеща");
   const tracks = BILLS.map((b) => {
     const ev = data.events.filter((e) => e.documentId.startsWith(`${b.docId}-`) && e.type !== "SUBMITTED");
+    const proposals = data.events.filter((e) => e.type === "PROPOSAL" && e.title.startsWith(`${b.short}:`)).length;
     const doc = data.documents.find((d) => d.id.startsWith(`${b.docId}-`));
-    return { ...b, stage: stageFromEvents(ev.map((e) => e.type)), last: ev.at(-1), retrievedOn: doc?.retrievedOn ?? null };
+    return { ...b, stage: stageFromEvents(ev.map((e) => e.type)), last: ev.at(-1), retrievedOn: doc?.retrievedOn ?? null, proposals };
   });
   const firstVotes = data.events.filter((e) => e.type === "FIRST_READING");
   const statusLine =
@@ -33,6 +35,12 @@ export default async function Legislation() {
       eyebrow="Законодателство"
       title="Пътят на Бюджет 2027"
       lead={<p>Докъде е стигнал бюджетът в парламента. Всяко събитие е проверено в посочения източник. Докато законът не е приет, всички мерки са „Предложено“.</p>}
+      facts={[
+        { label: "Приети на първо гласуване", value: String(tracks.filter((t) => t.stage >= 2).length), unit: `от ${tracks.length} законопроекта`, decimals: 0, tone: "mint", note: firstVotes.length ? `В пленарна зала на ${[...new Set(firstVotes.map((e) => dateBg(e.date)))].join(", ")}` : "Гласуване в зала още няма." },
+        { label: "Предложения за второ гласуване", value: String(tracks.reduce((s, t) => s + t.proposals, 0)), unit: "", decimals: 0, tone: "mustard", note: "Внесени от депутати след първото гласуване." },
+        { label: "Приети окончателно", value: String(tracks.filter((t) => t.stage >= 4).length), unit: `от ${tracks.length}`, decimals: 0, tone: "lilac", note: "След второ гласуване и обнародване числата стават закон." },
+      ]}
+      factsSource={`публичното API на Народното събрание${tracks[0]?.retrievedOn ? ` (проверено на ${dateBg(tracks[0].retrievedOn)})` : ""}.`}
     >
       <Section
         id="etap"
@@ -75,6 +83,11 @@ export default async function Legislation() {
                   );
                 })}
               </ol>
+              {t.proposals > 0 && (
+                <Link href="/zakonodatelstvo/predlozheniya" className="inline-flex min-h-11 w-fit items-center rounded-full border border-rule-strong px-4 text-sm font-semibold text-ink hover:bg-surface-2">
+                  {t.proposals} предложения за второ гласуване →
+                </Link>
+              )}
               <p className="mt-auto text-[14px] text-ink-2">
                 {t.last ? (
                   <>
@@ -91,7 +104,7 @@ export default async function Legislation() {
       </Section>
       <Section id="hronologia" title="Хронология">
         <ol className="flex flex-col">
-          {data.events.map((e) => (
+          {data.events.filter((e) => e.type !== "PROPOSAL").map((e) => (
             <li key={e.id} className="grid grid-cols-1 gap-1 border-b border-rule py-3 sm:grid-cols-[8rem_minmax(0,1fr)]">
               <time dateTime={e.date} className="num text-sm text-ink-2">
                 {dateBg(e.date)}
@@ -99,6 +112,11 @@ export default async function Legislation() {
               <div>
                 <p className="text-ink">{e.title}</p>
                 {e.note && <p className="text-[13px] text-ink-2">{e.note}</p>}
+                {e.type === "PROPOSALS" && (
+                  <Link href="/zakonodatelstvo/predlozheniya" className="text-[13px] font-semibold text-ink underline underline-offset-2">
+                    Виж предложенията
+                  </Link>
+                )}
                 <a href={e.url} rel="noreferrer" className="text-xs text-ink-2 underline underline-offset-2">
                   {e.documentTitle}
                 </a>

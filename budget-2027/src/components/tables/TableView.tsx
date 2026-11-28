@@ -25,6 +25,8 @@ interface Props {
   only?: number[];
   /** hide the table behind a toggle (use when a chart above already shows the same rows) */
   collapsed?: boolean;
+  /** show only the first N data rows until the reader asks for all (a search always shows every match) */
+  limit?: number;
 }
 
 function show(c: { value: string | null; text: string } | undefined, unit: string) {
@@ -36,8 +38,9 @@ function show(c: { value: string | null; text: string } | undefined, unit: strin
   return fmtNum(c.value, Math.max(1, Math.min(2, dp)));
 }
 
-export function TableView({ table, columns, sourceUrl, sourceTitle, searchable, maxHeight, highlightChanges, links, only, collapsed }: Props) {
+export function TableView({ table, columns, sourceUrl, sourceTitle, searchable, maxHeight, highlightChanges, links, only, collapsed, limit }: Props) {
   const [q, setQ] = useState("");
+  const [all, setAll] = useState(false);
   const cols = table.columns.filter((c) => !columns || columns.includes(c.key));
   const textCols = table.textColumns.filter((c) => c.key !== "no");
   const rows = useMemo(() => {
@@ -50,6 +53,21 @@ export function TableView({ table, columns, sourceUrl, sourceTitle, searchable, 
   }, [q, table.rows, only]);
   const units = [...new Set(cols.map((c) => c.unit).filter(Boolean))];
   const shown = rows.filter((r) => r.kind !== "group").length;
+  const cut = !!limit && !all && !q.trim() && shown > limit;
+  const visible = useMemo(() => {
+    if (!cut) return rows;
+    const out: Row[] = [];
+    let n = 0;
+    for (const r of rows) {
+      if (r.kind !== "group") {
+        if (n === limit) break;
+        n++;
+      }
+      out.push(r);
+    }
+    while (out.length && out.at(-1)!.kind === "group") out.pop();
+    return out;
+  }, [rows, cut, limit]);
 
   const body = (
     <figure className="flex flex-col gap-2">
@@ -65,7 +83,7 @@ export function TableView({ table, columns, sourceUrl, sourceTitle, searchable, 
             />
           </label>
           <p className="num text-xs text-muted" aria-live="polite">
-            {shown} реда
+            {cut ? `първите ${limit} от ${shown} реда` : `${shown} реда`}
           </p>
         </div>
       )}
@@ -91,7 +109,7 @@ export function TableView({ table, columns, sourceUrl, sourceTitle, searchable, 
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => {
+            {visible.map((r) => {
               if (r.kind === "group")
                 return (
                   <tr key={r.rowIndex} className="bg-surface-2">
@@ -156,6 +174,15 @@ export function TableView({ table, columns, sourceUrl, sourceTitle, searchable, 
           </tbody>
         </table>
       </div>
+      {cut && (
+        <button
+          type="button"
+          onClick={() => setAll(true)}
+          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-rule-strong bg-surface px-4 text-sm font-semibold text-ink hover:bg-surface-2"
+        >
+          Покажи всички {shown} реда
+        </button>
+      )}
       <figcaption className="text-xs text-muted">
         {units.length > 0 && <>Мерна единица: {units.join(", ")}. </>}
         Източник:{" "}

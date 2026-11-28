@@ -47,7 +47,7 @@ export default async function Institutions() {
         <RankedBars title="15 най-големи тавана" subtitle="Приложение № 4, хил. €, 2027 (проект)" items={items} unit="хил. €" valueLabel="2027 (проект)" baseLabel="—" />
       </Section>
       <Section id="vsichki" title="Всички институции">
-        <TableView table={t} sourceUrl={src.url} sourceTitle={src.title} searchable links={links} />
+        <TableView table={t} sourceUrl={src.url} sourceTitle={src.title} searchable links={links} limit={15} />
       </Section>
     </PageShell>
   );

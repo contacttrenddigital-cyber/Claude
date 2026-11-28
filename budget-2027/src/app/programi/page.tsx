@@ -50,7 +50,7 @@ export default async function Programs() {
       factsSource="програмните бюджети към законопроекта (архив 52-602-01-71.zip) и проверката им срещу Приложение № 4 и чл. 2–3 от законопроекта."
     >
       <Section id="programi" title="Разходи по програми" lead="„Общо разходи по бюджета“ на програмата, хил. €. Последната колона включва и средствата по други бюджети и от ЕС. Търси по име на институция или програма.">
-        <TableView table={t} sourceUrl={zip.pageUrl ?? zip.url} sourceTitle={zip.title} searchable maxHeight="48rem" />
+        <TableView table={t} sourceUrl={zip.pageUrl ?? zip.url} sourceTitle={zip.title} searchable maxHeight="48rem" limit={15} />
       </Section>
 
       <Section id="institutsii" title="Институции с програми">

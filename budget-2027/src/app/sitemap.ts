@@ -42,6 +42,7 @@ const STATIC = [
   "/dogovori",
   "/pozitivni-merki",
   "/zakonodatelstvo",
+  "/zakonodatelstvo/predlozheniya",
   "/dokumenti",
   "/danni",
   "/iztochnitsi",

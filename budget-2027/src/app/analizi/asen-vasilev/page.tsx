@@ -65,7 +65,7 @@ export default async function AsenVasilevPage() {
           <div>
             <h2 className="font-semibold">Статус на прегледа</h2>
             <p className="mt-1 text-ink-2">
-              {meta.reviewer}, {dateBg(meta.reviewedOn)}. Цитатите са кратки и дословни; пълните текстове са при издателите.
+              {meta.reviewer}, {dateBg(meta.reviewedOn)} Цитатите са кратки и дословни; пълните текстове са при издателите.
               Платформата не е свързана с никоя партия, институция или издание.
             </p>
           </div>

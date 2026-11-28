@@ -84,7 +84,7 @@ export function ClaimsExplorer({ archive }: { archive: ClaimsArchiveView }) {
   );
 }
 
-function ClaimCard({
+export function ClaimCard({
   s,
   c,
   docs,
@@ -126,6 +126,10 @@ function ClaimCard({
           ) : null,
         )}
         {s.budgetVersion === "mf-draft-2026-11-06" && " · отнася се за проекта от 06.11.2026"}
+        {" · "}
+        <a href={`/analizi/asen-vasilev/${c.id}`} className="underline underline-offset-2">
+          връзка за споделяне
+        </a>
       </p>
       <details className="group mt-auto border-t border-rule pt-2">
         <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">

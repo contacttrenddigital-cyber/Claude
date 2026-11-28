@@ -135,6 +135,25 @@ async function main() {
       versionId,
     }),
   ];
+  // MP proposals between the two votes: each scanned PDF is its own source (its content is not extracted)
+  const proposalsOf = (b: (typeof BILLS)[number]) => billStatus(billJson(b.apiId)).proposals;
+  for (const b of BILLS)
+    for (const p of proposalsOf(b)) {
+      if (!p.file) continue;
+      documents.push(
+        fileDoc(`ns-proposal-${p.number}`, `parliament/proposals/${p.file}`, {
+          publisher: "Народно събрание",
+          title: `Предложение № ${p.number} по законопроект ${b.sign} (${b.short}) между първо и второ гласуване`,
+          url: `https://www.parliament.bg/bills/52/${p.file}`,
+          pageUrl: `https://www.parliament.bg/bg/bills/ID/${b.apiId}`,
+          mime: "application/pdf",
+          retrievedOn: billManifest[b.apiId]!.retrievedOn,
+          publishedOn: p.date,
+          legalStatus: null,
+          versionId,
+        }),
+      );
+    }
 
   // Extracts must belong to the exact raw file we hashed
   const docx = DocxExtract.parse(JSON.parse(readFileSync(join(ROOT, "data/extracted/52-602-01-71.tables.json"), "utf8")));
@@ -768,7 +787,19 @@ async function main() {
             type: e.type,
             title: `${b.short}: ${e.title.charAt(0).toLowerCase()}${e.title.slice(1)}`,
             documentId: billDocId(b),
-            note: null,
+            note: e.type === "PROPOSALS" && billStatus(billJson(b.apiId)).proposalDeadline ? `Срок за предложения: ${billStatus(billJson(b.apiId)).proposalDeadline!.split("-").reverse().join(".")} г.` : null,
+          })),
+      ),
+      ...BILLS.flatMap((b) =>
+        proposalsOf(b)
+          .filter((p) => p.file)
+          .map((p) => ({
+            id: `ns-proposal-${p.number}`,
+            date: p.date,
+            type: "PROPOSAL",
+            title: `${b.short}: предложение № ${p.number}`,
+            documentId: `ns-proposal-${p.number}`,
+            note: `Вносители (${p.authors.length}): ${p.authors.join(", ")}`,
           })),
       ),
     ],

@@ -28,6 +28,23 @@ describe("billStatus", () => {
     expect(t).toContainEqual(["2024-04-24", "SECOND_READING"]);
     expect(t).toContainEqual(["2024-04-24", "PROMULGATED"]);
   });
+
+  // https://www.parliament.bg/api/v1/bill/167645, изтеглено 28.11.2026: приет на първо гласуване на 25.11.2026, 8 предложения, срок 02.12.2026
+  it("Бюджет 2027 към 28.11.2026: първо гласуване и предложения за второ", () => {
+    const s = billStatus(fx("bill_167645_2026-11-28.json"));
+    expect(s.stage).toBe(3);
+    expect(s.events.find((e) => e.type === "FIRST_READING")?.date).toBe("2026-11-25");
+    expect(s.proposals).toHaveLength(8);
+    expect(s.proposals[0]).toEqual({
+      number: "52-654-04-231",
+      date: "2026-11-26",
+      authors: ["Радослав Рибарски", "Асен Василев", "Велислав Величков", "Богомил Петков", "Николай Денков", "Татяна Султанова-Сивева", "Йордан Терзийски", "Иво Михайлов", "Айлин Пехливанова"],
+      file: "52-654-04-231.pdf",
+    });
+    expect(s.proposals.at(-1)?.number).toBe("52-654-04-240");
+    expect(s.proposalDeadline).toBe("2026-12-02");
+    expect(s.events.find((e) => e.type === "PROPOSALS")).toMatchObject({ date: "2026-11-27", title: "Предложения на народни представители между първо и второ гласуване: 8" });
+  });
 });
 
 describe("stageFromEvents", () => {
@@ -38,7 +55,7 @@ describe("stageFromEvents", () => {
     expect(stageFromEvents(["SECOND_READING", "PROMULGATED"])).toBe(5);
   });
   it("съвпада с billStatus за реалните отговори на API", () => {
-    for (const f of ["bill_167645_2026-11-21.json", "bill_165300_enacted.json"]) {
+    for (const f of ["bill_167645_2026-11-21.json", "bill_167645_2026-11-28.json", "bill_165300_enacted.json"]) {
       const s = billStatus(fx(f));
       expect(stageFromEvents(s.events.map((e) => e.type))).toBe(s.stage);
     }

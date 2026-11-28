@@ -91,7 +91,7 @@ export default async function Contracts() {
       </Section>
 
       <Section id="naj-golemi" title="Най-големите договори" lead="300-те договора с най-голяма стойност. Търси по възложител, изпълнител или предмет.">
-        <TableView table={big} sourceUrl={last.pageUrl ?? last.url} sourceTitle="ЦАИС ЕОП, отворени данни" searchable maxHeight="40rem" />
+        <TableView table={big} sourceUrl={last.pageUrl ?? last.url} sourceTitle="ЦАИС ЕОП, отворени данни" searchable maxHeight="40rem" limit={10} />
         <p className="max-w-3xl text-sm text-ink-2">
           Данните са както са публикувани от възложителите в регистъра. Не правим изводи за нарушения. Файловете са изтеглени на{" "}
           {dateBg(last.retrievedOn)} от{" "}

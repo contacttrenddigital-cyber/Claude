@@ -271,7 +271,7 @@ export default async function FullDashboard() {
           <div className="flex flex-col gap-3">
             <h2 className="text-2xl font-semibold tracking-tight">Хронология</h2>
             <ol className="flex flex-col">
-              {data.events.map((e) => (
+              {data.events.filter((e) => e.type !== "PROPOSAL").map((e) => (
                 <li key={e.id} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 border-b border-rule py-3">
                   <time dateTime={e.date} className="num text-sm text-muted">
                     {dateBg(e.date)}
@@ -335,7 +335,7 @@ function DataNote({ data }: { data: Published }) {
           <p className="font-medium text-ink-2">Данни</p>
           <p className="num">
             Снимка {data.snapshot.id} · публикувана {dateBg(data.snapshot.publishedAt)} ({data.snapshot.publishedBy}) · документите са
-            изтеглени на {dateBg(data.snapshot.retrievedOn)}.
+            изтеглени на {dateBg(data.snapshot.retrievedOn)}
           </p>
           <p>Редакторско одобрение от човек: предстои. Числата са проверени автоматично спрямо първичния документ.</p>
         </div>
